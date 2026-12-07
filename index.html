@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10143a">
+<title>313 week</title>
+<style>
+  @font-face {
+    font-family: "Pixel";
+    src: url("fonts/fusion-pixel-12px.woff2") format("woff2");
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #10143a; --panel: #1f2d7a; --text: #ffffff; --border: #ffffff; --edge: #0a0d26;
+    --input-bg: #10143a; --accent: #ffd23f; --accent-text: #10143a; --accent-shade: #b8901a; --err: #ff7a7a;
+    /* 像素字体在 12 的整数倍字号下最清晰 */
+    --fs: 24px; --fs-title: 36px; --px: 4px;
+    --pad-y: 36px; --pad-x: 32px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh;
+    padding: 24px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg); color: var(--text);
+    font-family: "Pixel", "Microsoft YaHei", monospace; font-size: var(--fs); line-height: 1.5;
+    -webkit-font-smoothing: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  }
+
+  /* 像素切角边框：上下左右各一道实色阴影，四角自然留出缺口；内侧再加一圈深色线成双线框 */
+  .card {
+    width: 100%; max-width: 560px; margin: var(--px);
+    padding: var(--pad-y) var(--pad-x); background: var(--panel);
+    box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--border), 0 var(--px) 0 0 var(--border),
+                calc(-1 * var(--px)) 0 0 0 var(--border), var(--px) 0 0 0 var(--border);
+    outline: var(--px) solid var(--edge); outline-offset: calc(-3 * var(--px));
+  }
+  h1 { margin: 0 0 24px; font-size: var(--fs-title); font-weight: normal; line-height: 1.2; }
+  label { display: block; margin-bottom: 12px; }
+  input, textarea {
+    display: block; width: 100%; padding: 12px; font: inherit; color: var(--text);
+    background: var(--input-bg); border: var(--px) solid var(--border); border-radius: 0; outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  textarea { min-height: 168px; resize: vertical; }
+  input::placeholder, textarea::placeholder { color: var(--text); opacity: .45; }
+  input:focus, textarea:focus { border-color: var(--accent); }
+
+  .btn {
+    position: relative; margin-top: 24px; width: 100%; padding: 12px; border: 0; border-radius: 0;
+    font: inherit; cursor: pointer; background: var(--accent); color: var(--accent-text);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--accent), 0 var(--px) 0 0 var(--accent-shade),
+                calc(-1 * var(--px)) 0 0 0 var(--accent), var(--px) 0 0 0 var(--accent),
+                inset 0 calc(-1 * var(--px)) 0 0 var(--accent-shade);
+  }
+  /* 闪烁的三角光标 */
+  .btn::before {
+    content: ""; position: absolute; left: 20px; top: 50%; margin-top: -8px;
+    border: 8px solid transparent; border-left: 10px solid var(--accent-text);
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (hover: hover) { .btn:hover { filter: brightness(1.08); } }
+  .btn:active { transform: translateY(var(--px));
+    box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--accent), calc(-1 * var(--px)) 0 0 0 var(--accent), var(--px) 0 0 0 var(--accent); }
+  .btn:disabled { opacity: .6; cursor: default; transform: none; }
+
+  .err { color: var(--err); margin-top: 8px; min-height: 36px; }
+  .err + .btn { margin-top: 8px; }
+  .done { text-align: center; padding: 12px 0; }
+  .done svg { width: 84px; height: 72px; display: block; margin: 0 auto 24px; fill: var(--accent); shape-rendering: crispEdges; }
+  .done h2 { margin: 0; font-size: var(--fs-title); font-weight: normal; }
+  [hidden] { display: none !important; }
+
+  /* 手机：缩小内边距和标题，正文保持 24px 不触发 iOS 输入框自动放大 */
+  @media (max-width: 600px) {
+    :root { --fs-title: 24px; --pad-y: 28px; --pad-x: 24px; }
+    h1 { margin-bottom: 20px; }
+    textarea { min-height: 144px; }
+    .done svg { width: 56px; height: 48px; margin-bottom: 16px; }
+  }
+  /* 小屏手机：进一步收紧，边框改细 */
+  @media (max-width: 360px) {
+    :root { --pad-y: 24px; --pad-x: 18px; --px: 3px; }
+    body { padding-top: 16px; padding-bottom: 16px; }
+    .btn::before { left: 14px; }
+  }
+  /* 横屏矮屏：顶部对齐，避免弹出键盘后内容被挤出 */
+  @media (max-height: 480px) {
+    body { align-items: flex-start; }
+    textarea { min-height: 96px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 第一步：输入密码 -->
+<form class="card" id="gate">
+  <h1>请输入密码</h1>
+  <input type="password" id="pwd" inputmode="numeric" placeholder="密码" autofocus autocomplete="off">
+  <div class="err" id="gateErr"></div>
+  <button class="btn">进入</button>
+</form>
+
+<!-- 第二步：问卷（密码正确后才生成） -->
+<div class="card" id="survey" hidden></div>
+
+<script>
+  // ===== 配置 =====
+  const FORM_ENDPOINT = 'https://formspree.io/f/mljndjpb';
+  // 密码 313 的 SHA-256，源码里不直接出现明文密码
+  const PWD_HASH = '8efbbe9bc19ad2e043c6cdb187c0a0fedde70b6458443ce0b5648ec04ccf4cdf';
+  // ================
+
+  // 像素对勾：# 为实心格
+  const CHECK = [
+    '......#',
+    '.....##',
+    '#...##.',
+    '##.##..',
+    '.###...',
+    '..#....',
+  ];
+  const CHECK_SVG = `<svg viewBox="0 0 7 6"><path d="${CHECK.flatMap((row, y) =>
+    [...row].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/></svg>`;
+
+  async function sha256(s) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  const gate = document.getElementById('gate');
+  const survey = document.getElementById('survey');
+
+  gate.addEventListener('submit', async e => {
+    e.preventDefault();
+    const pwd = document.getElementById('pwd').value.trim();
+    if (await sha256(pwd) !== PWD_HASH) {
+      document.getElementById('gateErr').textContent = '密码错误，请重试';
+      return;
+    }
+    gate.hidden = true;
+    showSurvey();
+  });
+
+  function showSurvey() {
+    survey.innerHTML = `
+      <h1>313 week</h1>
+      <form id="form">
+        <label for="answer">我希望看到的梗是：</label>
+        <textarea id="answer" name="我希望看到的梗是" placeholder="请填写……" maxlength="2000"></textarea>
+        <div class="err" id="formErr"></div>
+        <button class="btn" type="submit">提交</button>
+      </form>`;
+    survey.hidden = false;
+    document.getElementById('answer').focus();
+    document.getElementById('form').addEventListener('submit', submit);
+  }
+
+  function showDone() {
+    survey.innerHTML = `<div class="done">${CHECK_SVG}<h2>已提交！</h2></div>`;
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    const answer = document.getElementById('answer').value.trim();
+    const err = document.getElementById('formErr');
+    if (!answer) { err.textContent = '请先填写内容'; return; }
+    const btn = e.target.querySelector('button');
+    btn.disabled = true; btn.textContent = '提交中……'; err.textContent = '';
+    try {
+      const r = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ '我希望看到的梗是': answer, _subject: '313 week 新回复' })
+      });
+      if (!r.ok) throw new Error();
+      showDone();
+    } catch {
+      err.textContent = '提交失败，请检查网络后重试';
+      btn.disabled = false; btn.textContent = '提交';
+    }
+  }
+</script>
+</body>
+</html>
